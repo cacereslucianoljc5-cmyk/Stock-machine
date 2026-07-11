@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#05070d" />
 <title>Stock Machine — The Machine Never Sleeps</title>
 <meta name="description" content="Stock Machine — a machine built to never stop accumulating tokenized assets. The future of finance is on-chain." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#05070d;
@@ -23,12 +26,13 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
-    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
     background:var(--bg);
     color:var(--ink);
-    line-height:1.65;
+    line-height:1.68;
     overflow-x:hidden;
     -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
   }
 
   /* ---------- Rotating video background ---------- */
@@ -72,32 +76,60 @@
   .center{text-align:center}
 
   /* ---------- Typography ---------- */
-  h1,h2,h3{line-height:1.1;letter-spacing:.01em;font-weight:800}
+  h1,h2,h3{font-family:"Sora","Inter",system-ui,sans-serif;line-height:1.1;letter-spacing:.01em;font-weight:800}
   .kicker{
+    font-family:"Sora","Inter",system-ui,sans-serif;
     font-size:clamp(.72rem,1.4vw,.85rem);
     letter-spacing:.42em;
     text-transform:uppercase;
-    color:var(--neon);
     font-weight:700;
-    text-shadow:0 0 12px rgba(95,233,255,.45);
+    color:var(--neon);
+    text-shadow:0 0 14px rgba(95,233,255,.5);
+    /* soft animated sheen on the label */
+    background:linear-gradient(100deg,var(--neon) 0%,#bff6ff 45%,var(--neon-2) 55%,var(--neon) 100%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:sheen 9s ease-in-out infinite;
   }
   h1{
     font-size:clamp(2.8rem,9vw,6rem);
     letter-spacing:.06em;
     margin:.35em 0;
-    text-shadow:0 0 22px rgba(95,233,255,.28), 0 0 2px rgba(255,255,255,.4);
+    color:#eaf3ff;
+    text-shadow:0 0 26px rgba(95,233,255,.32), 0 0 2px rgba(255,255,255,.45);
   }
+  /* section headings: subtle white→cyan sheen, professional (no glitch) */
   h2{
     font-size:clamp(1.9rem,5vw,3rem);
     margin-bottom:.35em;
-    text-shadow:0 0 18px rgba(95,233,255,.22);
+    background:linear-gradient(100deg,#eef5ff 0%,#eef5ff 38%,var(--neon) 50%,#eef5ff 62%,#eef5ff 100%);
+    background-size:230% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    text-shadow:0 0 22px rgba(95,233,255,.18);
+    animation:sheen 11s ease-in-out infinite;
   }
-  h3{font-size:clamp(1.15rem,2.6vw,1.5rem);margin-bottom:.4em}
-  p{color:var(--ink-soft);font-size:clamp(1.02rem,2vw,1.18rem);margin:0 auto}
+  h3{font-size:clamp(1.15rem,2.6vw,1.5rem);margin-bottom:.4em;letter-spacing:.005em}
+  p{
+    color:var(--ink-soft);
+    font-size:clamp(1.03rem,2vw,1.2rem);
+    margin:0 auto;
+    letter-spacing:.004em;
+    text-shadow:0 1px 16px rgba(0,0,0,.45);
+  }
   .lead p{max-width:56ch}
   .muted{color:var(--ink-dim)}
-  .accent{color:var(--neon)}
-  .accent-2{color:var(--neon-2)}
+  .accent{
+    color:var(--neon);
+    text-shadow:0 0 16px rgba(95,233,255,.35);
+  }
+  .accent-2{color:var(--neon-2);text-shadow:0 0 16px rgba(84,255,196,.3)}
+
+  @keyframes sheen{
+    0%{background-position:120% 0}
+    100%{background-position:-120% 0}
+  }
 
   .stack > *{margin-top:1.05em}
   .stack > *:first-child{margin-top:0}
@@ -151,9 +183,17 @@
   }
   @keyframes floaty{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(7px);opacity:1}}
 
-  /* ---------- Scroll reveal ---------- */
-  .fx{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s ease}
-  .fx.in{opacity:1;transform:none}
+  /* ---------- Scroll reveal (soft focus-in, staggered) ---------- */
+  .fx > *{
+    opacity:0;
+    transform:translateY(20px);
+    filter:blur(6px);
+    transition:opacity .85s cubic-bezier(.2,.7,.2,1),
+               transform .85s cubic-bezier(.2,.7,.2,1),
+               filter .85s ease;
+    transition-delay:var(--d,0s);
+  }
+  .fx.in > *{opacity:1;transform:none;filter:blur(0)}
 
   /* ---------- Cards / grids ---------- */
   .grid{
@@ -254,7 +294,7 @@
 
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important}
-    .fx{opacity:1;transform:none;transition:none}
+    .fx > *{opacity:1;transform:none;filter:none;transition:none}
     .bg-stage video{transition:opacity .4s linear}
   }
 </style>
@@ -456,13 +496,19 @@
     });
   }
 
-  /* ----- Scroll reveal ----- */
+  /* ----- Scroll reveal with soft staggered focus-in ----- */
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(e){
       if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
     });
-  }, {threshold:0.12});
-  document.querySelectorAll('.fx').forEach(function(el){ io.observe(el); });
+  }, {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.fx').forEach(function(el){
+    // stagger each direct child so lines settle in sequence
+    Array.prototype.forEach.call(el.children, function(child, i){
+      child.style.setProperty('--d', (i * 0.09) + 's');
+    });
+    io.observe(el);
+  });
 })();
 </script>
 </body>
